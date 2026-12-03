@@ -83,7 +83,7 @@ def parse_cgc(path):
     return rows
 
 
-PARSERS = [("tag-*.txt", parse_tag), ("cgc-*.csv", parse_cgc)]
+PARSERS = [("tag-orders-*.txt", parse_tag), ("cgc-*.csv", parse_cgc)]
 
 
 def main():
