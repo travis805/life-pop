@@ -1,4 +1,4 @@
-## Canonical card created from TAG (not in an earlier-processed source) (36)
+## Canonical card created from TAG (not in an earlier-processed source) (34)
   TAG Mammals 1st Edition #3/100 Hainan Gibbon [Holo] -> Mammals 1st Edition #3 Hainan Gibbon [Holo]
   TAG Mammals 1st Edition #16/100 African Wild Ass [Holo] -> Mammals 1st Edition #16 African Wild Ass [Holo]
   TAG Mammals 1st Edition #17/100 Darwin's Fox [Holo] -> Mammals 1st Edition #17 Darwin's Fox [Holo]
@@ -17,8 +17,6 @@
   TAG Birds #27/130 Hyacinth Macaw [Holo] -> Birds 1st Edition #27 Hyacinth Macaw [Holo]
   TAG Birds #31/130 Neergaard's Sunbird [Full-art] -> Birds 1st Edition #31 Neergaard's Sunbird [Full Art]
   TAG Birds #32/130 New Zealand Rock Wren [Full-art] -> Birds 1st Edition #32 New Zealand Rock Wren [Full Art]
-  TAG Birds #36/130 Blue Bird-of-Paradise [Holo] -> Birds 1st Edition #36 Blue Bird-of-Paradise [Holo]
-  TAG Birds #42/130 Dalmatian Pelican [Holo] -> Birds 1st Edition #42 Dalmatian Pelican [Holo]
   TAG Birds #43/130 Northern Spotted Owl [Full-art] -> Birds 1st Edition #43 Northern Spotted Owl [Full Art]
   TAG Mammals 1st Edition #1/100 South China Tiger [-] -> Mammals 1st Edition #1 South China Tiger [Base]
   TAG Mammals 1st Edition #21/100 Black Panther [-] -> Mammals 1st Edition #21 Black Panther [Base]
@@ -35,7 +33,7 @@
   TAG Birds 1st Edition #38/130 Great Eared Nightjar [Full-art] -> Birds 1st Edition #38 Great Eared Nightjar [Full Art]
   TAG Birds 1st Edition #42/130 Dalmatian Pelican [Full-art] -> Birds 1st Edition #42 Dalmatian Pelican [Full Art]
   TAG Birds 1st Edition #49/130 Snowy Owl [Full-art] -> Birds 1st Edition #49 Snowy Owl [Full Art]
-## Fuzzy matches (44)
+## Fuzzy matches (45)
   TAG Mammals 1st Edition #34/100 Red Panda [-] -> Mammals 1st Edition #34 Red Panda [Holo]
   TAG Promo #120/100 Albino Giant Panda [-] -> Promos #120 Albino Giant Panda [Gold Booster Box Exclusive]
   TAG Mammals Photography #3 Humpback Whale [-] -> Mammals Photography #3 Humpback Whale [Photography]
@@ -53,6 +51,7 @@
   PSA Photography Series 1 #3 Humpback Whale [-] -> Mammals Photography #3 Humpback Whale [Photography]
   PSA Birds #7 Orange-Bellied Parrot [-] -> Birds 1st Edition #7 Orange-Bellied Parrot [Holo]
   PSA Birds #65 Golden Eagle [-] -> Birds 1st Edition #65 Golden Eagle [Full Art]
+  PSA Mammals #23 Giant Panda [-] -> Mammals 1st Edition #23 Giant Panda [Holo]
   ACE Mammals 1st Edition #3/100 Hainan Gibbon [-] -> Mammals 1st Edition #3 Hainan Gibbon [Holo]
   ACE Mammals 1st Edition #4/100 Wondiwoi Tree Kangaroo [-] -> Mammals 1st Edition #4 Wondiwoi Tree Kangaroo [Holo]
   ACE Promo #119/100 Qinling Panda [-] -> Promos #119 Qinling Panda [Holo]
@@ -120,7 +119,7 @@
   AGS 2023 MAMMALS 01/05/2023 #1 SOUTH CHINA TIGER [-] -> Mammals 1st Edition #1 South China Tiger [Base]
   AGS 2023 LIFE 01/14/2026 #0 Earth [-] -> Mammals 1st Edition #0 Earth [Base]
   AGS Kickstarter Set 11/17/2022 #48 Alpine Ibex [-] -> Mammals 1st Edition (Kickstarter) #48 Alpine Ibex [Holo]
-## Canonical card created from PSA (not in an earlier-processed source) (94)
+## Canonical card created from PSA (not in an earlier-processed source) (105)
   PSA Mammals #0 Earth [Holo 1/1] -> Mammals 1st Edition #0 Earth [Holo 1/1]
   PSA Mammals #2 Vaquita [Holo] -> Mammals 1st Edition #2 Vaquita [Holo]
   PSA Mammals Kickstarter #6 Pygmy Three-Toed Sloth [Holo] -> Mammals 1st Edition (Kickstarter) #6 Pygmy Three-Toed Sloth [Holo]
@@ -215,6 +214,17 @@
   PSA Birds #69 Bald Eagle [-] -> Birds 1st Edition #69 Bald Eagle [Base]
   PSA Birds #106 Blue Jay [-] -> Birds 1st Edition #106 Blue Jay [Base]
   PSA Birds #108 Mallard [-] -> Birds 1st Edition #108 Mallard [Base]
+  PSA Mammals Kickstarter #26 Wild Water Buffalo [Holo] -> Mammals 1st Edition (Kickstarter) #26 Wild Water Buffalo [Holo]
+  PSA Mammals Kickstarter #30 Okapi [Holo] -> Mammals 1st Edition (Kickstarter) #30 Okapi [Holo]
+  PSA Birds #24 Yellow-Crested Helmetshrike [Full Art] -> Birds 1st Edition #24 Yellow-Crested Helmetshrike [Full Art]
+  PSA Mammals Special Edition #28 Baird's Tapir [Extended Art] -> Mammals Special Edition #28 Baird's Tapir [Extended Art]
+  PSA Mammals Special Edition #37 Wild Yak [Extended Art] -> Mammals Special Edition #37 Wild Yak [Extended Art]
+  PSA Mammals Special Edition #57 Bornean Orangutan [Extended Art] -> Mammals Special Edition #57 Bornean Orangutan [Extended Art]
+  PSA Mammals Special Edition #61 Sea Otter [Extended Art] -> Mammals Special Edition #61 Sea Otter [Extended Art]
+  PSA Mammals Special Edition #101 Human [Extended Art] -> Mammals Special Edition #101 Human [Extended Art]
+  PSA Mammals Special Edition #115 Spirit Bear [Holo] -> Mammals Special Edition #115 Spirit Bear [Holo]
+  PSA Mammals Special Edition #116 Javan Rhino [Holo] -> Mammals Special Edition #116 Javan Rhino [Holo]
+  PSA Mammals Special Edition #2 Vaquita [-] -> Mammals Special Edition #2 Vaquita [Base]
 ## Canonical card created from BGS (not in an earlier-processed source) (3)
   BGS Mammals 1st Edition Foil #1 South China Tiger [Holo] -> Mammals 1st Edition #1 South China Tiger [Holo]
   BGS Promos #1 Cheetah [Photography] -> Mammals Photography #1 Cheetah [Photography]
@@ -244,3 +254,7 @@
   AGS Special Edition Mammals 04/10/2026 #56 Wild Horse [-] -> Mammals Special Edition #56 Wild Horse [Base]
   AGS Special Edition Mammals 04/10/2026 #109 Kit Fox [-] -> Mammals Special Edition #109 Kit Fox [Base]
   AGS Special Edition Mammals 04/10/2026 #64 BELUGA [-] -> Mammals Special Edition #64 Beluga [Base]
+## My certs exceeding that grader's pop (cert grade missing or card mismatch) (3)
+  CGC Mammals 1st Edition #47 Dugong [Holo] grade Gem Mint 10: 1 Taclaco certs, CGC pop 0
+  CGC Mammals 1st Edition #27 Giant Anteater [Holo] grade Gem Mint 10: 1 Taclaco certs, CGC pop 0
+  CGC Mammals 1st Edition #27 Giant Anteater [Holo] all grades: 1 Taclaco certs, CGC pop 0
