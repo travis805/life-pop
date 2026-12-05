@@ -15,3 +15,17 @@ export const SALE_TYPE = {
   auction: 'Auction', buy_it_now: 'Buy it now', best_offer: 'Best offer', private: 'Private sale',
   show: 'Card show', ebay: 'eBay', store: 'Taclaco.com', other_marketplace: 'Other marketplace',
 }
+
+export const signed = n => (n >= 0 ? '+' : '-') + n0(Math.abs(n))
+/** Percentage-point change between two rates (fractions), e.g. "+1.2 pts". */
+export const pts = (a, b) => {
+  if (a == null || b == null) return 'n/a'
+  const d = (b - a) * 100
+  return (d >= 0 ? '+' : '-') + Math.abs(d).toFixed(1) + ' pts'
+}
+/** Short date without year, e.g. "Oct 28". */
+export const dateShort = iso => {
+  if (!iso) return ''
+  const [y, m, d] = iso.split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
+}

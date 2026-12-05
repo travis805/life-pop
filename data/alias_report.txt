@@ -254,7 +254,3 @@
   AGS Special Edition Mammals 04/10/2026 #56 Wild Horse [-] -> Mammals Special Edition #56 Wild Horse [Base]
   AGS Special Edition Mammals 04/10/2026 #109 Kit Fox [-] -> Mammals Special Edition #109 Kit Fox [Base]
   AGS Special Edition Mammals 04/10/2026 #64 BELUGA [-] -> Mammals Special Edition #64 Beluga [Base]
-## My certs exceeding that grader's pop (cert grade missing or card mismatch) (3)
-  CGC Mammals 1st Edition #47 Dugong [Holo] grade Gem Mint 10: 1 Taclaco certs, CGC pop 0
-  CGC Mammals 1st Edition #27 Giant Anteater [Holo] grade Gem Mint 10: 1 Taclaco certs, CGC pop 0
-  CGC Mammals 1st Edition #27 Giant Anteater [Holo] all grades: 1 Taclaco certs, CGC pop 0

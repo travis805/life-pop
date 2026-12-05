@@ -233,10 +233,11 @@ async function snapshotPairs(db) {
     ORDER BY l.grader`)
 }
 
-// Per-card totals and gem counts at each grader's latest (or previous) snapshot date.
+// Per-card totals, gem counts and authentic-only counts at each grader's latest (or previous) snapshot date.
 const cardCounts = (db, side) => all(db, `
   SELECT po.card_id, po.grader, SUM(po.count) AS total,
-         SUM(CASE WHEN po.is_top_grade = 1 THEN po.count ELSE 0 END) AS gems
+         SUM(CASE WHEN po.is_top_grade = 1 THEN po.count ELSE 0 END) AS gems,
+         SUM(CASE WHEN po.is_authentic = 1 THEN po.count ELSE 0 END) AS authentic
   FROM pop po
   ${side === 'previous'
     ? 'JOIN (SELECT s.grader, MAX(s.snapshot_date) AS d FROM snapshots s JOIN (SELECT grader, MAX(snapshot_date) AS d FROM snapshots GROUP BY grader) m ON m.grader = s.grader AND s.snapshot_date < m.d GROUP BY s.grader) t ON t.grader = po.grader AND t.d = po.snapshot_date'
@@ -256,21 +257,86 @@ export async function changes(db) {
   for (const r of now) if (paired.has(r.grader)) { const s = slot(r.card_id); s.now += r.total; s.nowGems += r.gems }
   for (const r of prev) if (paired.has(r.grader)) { const s = slot(r.card_id); s.prev += r.total; s.prevGems += r.gems }
 
-  const gemsBy = (rows, g) => rows.filter(r => r.grader === g).reduce((a, r) => a + r.gems, 0)
+  const agg = (rows, g, k) => rows.filter(r => r.grader === g).reduce((a, r) => a + r[k], 0)
   const graders = pairs.map(p => {
-    const gems = gemsBy(now, p.grader), prevGems = gemsBy(prev, p.grader)
-    return { grader: p.grader, prev_total: p.prev_total, total: p.total, delta: p.total - p.prev_total, prev_gems: prevGems, gems, gem_delta: gems - prevGems }
+    const gems = agg(now, p.grader, 'gems'), prevGems = agg(prev, p.grader, 'gems')
+    const auth = agg(now, p.grader, 'authentic'), prevAuth = agg(prev, p.grader, 'authentic')
+    return {
+      grader: p.grader, prev_date: p.previous, latest_date: p.latest,
+      prev_total: p.prev_total, total: p.total, delta: p.total - p.prev_total,
+      prev_gems: prevGems, gems, gem_delta: gems - prevGems,
+      prev_gem_rate: rate(prevGems, p.prev_total - prevAuth), gem_rate: rate(gems, p.total - auth),
+      prev_authentic: prevAuth, authentic: auth,
+    }
   }).filter(g => g.total > 0 || g.prev_total > 0)
 
-  const meta = new Map((await all(db, `SELECT c.id, s.name AS set_name, c.number, c.name, c.variant FROM cards c JOIN sets s ON s.id = c.set_id`)).map(c => [c.id, c]))
+  // Graders with a single non-empty snapshot (not refreshed yet): they count the same on both sides.
+  const singles = await all(db, `
+    SELECT s.grader, s.snapshot_date AS as_of, s.total_graded AS total FROM snapshots s
+    WHERE s.total_graded > 0 AND s.snapshot_date = (SELECT MAX(snapshot_date) FROM snapshots x WHERE x.grader = s.grader)
+      AND (SELECT COUNT(*) FROM snapshots x WHERE x.grader = s.grader) = 1
+    ORDER BY s.grader`)
+  const unpaired = singles.filter(s => !paired.has(s.grader)).map(s => ({ grader: s.grader, as_of: s.as_of, total: s.total }))
+  const unTotal = unpaired.reduce((a, u) => a + u.total, 0)
+  const unGems = unpaired.reduce((a, u) => a + agg(now, u.grader, 'gems'), 0)
+  const unAuth = unpaired.reduce((a, u) => a + agg(now, u.grader, 'authentic'), 0)
+  const sumG = k => graders.reduce((a, g) => a + g[k], 0)
+  const totals = {
+    prev_total: sumG('prev_total') + unTotal, total: sumG('total') + unTotal,
+    prev_gems: sumG('prev_gems') + unGems, gems: sumG('gems') + unGems,
+    prev_numeric_graded: sumG('prev_total') - sumG('prev_authentic') + unTotal - unAuth,
+    numeric_graded: sumG('total') - sumG('authentic') + unTotal - unAuth,
+  }
+  totals.prev_gem_rate = rate(totals.prev_gems, totals.prev_numeric_graded)
+  totals.gem_rate = rate(totals.gems, totals.numeric_graded)
+  const mine = await first(db, 'SELECT COUNT(*) AS n FROM my_certs')
+  totals.taclaco = mine?.n || 0
+  totals.taclaco_share = rate(totals.taclaco, totals.total)
+
+  const meta = new Map((await all(db, `SELECT c.id, c.set_id, s.name AS set_name, s.sort_order, c.number, c.name, c.variant FROM cards c JOIN sets s ON s.id = c.set_id`)).map(c => [c.id, c]))
   const rows = [...sum].map(([id, s]) => ({ card_id: id, set: meta.get(id)?.set_name, number: meta.get(id)?.number, name: meta.get(id)?.name, variant: meta.get(id)?.variant, ...s }))
   const byName = (a, b) => (a.name || '').localeCompare(b.name || '')
   const top = (list, key) => list.sort((a, b) => key(b) - key(a) || b.now - a.now || byName(a, b)).slice(0, TOP_N)
   const shape = r => ({ card_id: r.card_id, set: r.set, number: r.number, name: r.name, variant: r.variant, prev: r.prev, now: r.now, delta: r.now - r.prev })
+
+  // Per card and paired grader: prev/now graded and gems. Only cards where something changed are returned.
+  const cg = new Map() // card_id -> { grader -> { prev, now, prev_gems, gems } }
+  const cell = (id, g) => { if (!cg.has(id)) cg.set(id, {}); return (cg.get(id)[g] ||= { prev: 0, now: 0, prev_gems: 0, gems: 0 }) }
+  for (const r of now) if (paired.has(r.grader)) { const c = cell(r.card_id, r.grader); c.now = r.total; c.gems = r.gems }
+  for (const r of prev) if (paired.has(r.grader)) { const c = cell(r.card_id, r.grader); c.prev = r.total; c.prev_gems = r.gems }
+  const changedCards = []
+  const setAgg = new Map()
+  for (const [id, byG] of cg) {
+    const m = meta.get(id)
+    if (!m) continue
+    const sa = setAgg.get(m.set_id) || setAgg.set(m.set_id, { set_id: m.set_id, name: m.set_name, sort_order: m.sort_order, prev: 0, now: 0, prev_gems: 0, gems: 0, by_grader: {} }).get(m.set_id)
+    let changed = false
+    for (const [g, c] of Object.entries(byG)) {
+      sa.prev += c.prev; sa.now += c.now; sa.prev_gems += c.prev_gems; sa.gems += c.gems
+      if (c.now !== c.prev || c.gems !== c.prev_gems) {
+        changed = true
+        const b = (sa.by_grader[g] ||= { delta: 0, gem_delta: 0 })
+        b.delta += c.now - c.prev; b.gem_delta += c.gems - c.prev_gems
+      }
+    }
+    if (changed) changedCards.push({ card_id: id, set_id: m.set_id, set: m.set_name, number: m.number, name: m.name, variant: m.variant, graders: byG })
+  }
+  const prog = r => Object.values(r.graders).reduce((a, c) => a + c.now - c.prev, 0)
+  changedCards.sort((a, b) => prog(b) - prog(a) || byName(a, b))
+  const setChanges = [...setAgg.values()]
+    .filter(s => s.now !== s.prev || s.gems !== s.prev_gems)
+    .map(s => ({ ...s, delta: s.now - s.prev, gem_delta: s.gems - s.prev_gems }))
+    .sort((a, b) => b.delta - a.delta || b.gem_delta - a.gem_delta || a.sort_order - b.sort_order)
+    .map(({ sort_order, ...s }) => s)
+
   return {
     latest: max('latest'),
     previous: max('previous'),
     graders,
+    unpaired,
+    totals,
+    sets: setChanges,
+    cards: changedCards,
     movers: top(rows.filter(r => r.now > r.prev), r => r.now - r.prev).map(shape),
     new_gems: top(rows.filter(r => r.nowGems > r.prevGems), r => r.nowGems - r.prevGems)
       .map(r => ({ ...shape(r), prev_gems: r.prevGems, gems: r.nowGems, gem_delta: r.nowGems - r.prevGems })),

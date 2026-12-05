@@ -352,3 +352,19 @@ body.stream .ship { font-size: 15px; }
   body.stream .sales-hero { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   body.stream .sales-hero .hero-value { font-size: clamp(18px, 6vw, 26px); }
 }
+
+/* Changes tab */
+.delta { font-variant-numeric: tabular-nums; font-weight: 600; }
+.delta.up { color: var(--accent); }
+.delta.down { color: var(--danger); }
+.delta.flat { color: var(--faint); }
+.hero4 { grid-template-columns: 1fr 1fr; }
+@media (min-width: 900px) { .hero4 { grid-template-columns: repeat(4, 1fr); } }
+body.stream .hero4 { grid-template-columns: repeat(2, 1fr); }
+.hero4 .hero-sub { font-variant-numeric: tabular-nums; }
+.changes-lede { margin: 0 0 10px; }
+.teaser { margin: 0; font-size: 15px; }
+body.stream .teaser { font-size: 20px; }
+tr.muted-row td { color: var(--muted); font-style: italic; }
+td.card-cell .cell-sub { white-space: normal; }
+@media (max-width: 520px) { .hero4 .hero-value { font-size: 28px; } body.stream .hero4 { grid-template-columns: 1fr; } }

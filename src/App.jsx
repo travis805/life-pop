@@ -3,6 +3,7 @@ import { api } from './api.js'
 import { n0, pct, dateLabel, graderColor, usd } from './format.js'
 import { Section, Hero, downloadCsv } from './ui.jsx'
 import { SalesPage, SubmitSale, CardSales } from './Sales.jsx'
+import ChangesPage, { ChangesTeaser } from './Changes.jsx'
 import { GemRateBars, GradeBars, HistoryChart, Legend } from './charts.jsx'
 
 // ---------- small hooks ----------
@@ -23,10 +24,10 @@ function useStreamMode() {
 
 // Tab lives in the query string (?tab=sales), so #card/<id> links keep working on both tabs.
 function useTab() {
-  const [tab, setTabState] = useState(() => (new URLSearchParams(location.search).get('tab') === 'sales' ? 'sales' : 'population'))
+  const [tab, setTabState] = useState(() => { const t = new URLSearchParams(location.search).get('tab'); return t === 'sales' || t === 'changes' ? t : 'population' })
   const setTab = useCallback(next => {
     const p = new URLSearchParams(location.search)
-    if (next === 'sales') p.set('tab', 'sales')
+    if (next === 'sales' || next === 'changes') p.set('tab', next)
     else p.delete('tab')
     const qs = p.toString()
     history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash)
@@ -243,73 +244,6 @@ function StoreCta() {
       <p className="hint">This page is free and refreshes monthly. Graded slabs, singles and sealed LIFE TCG are at Taclaco.com, where you can also join the email list for new listings and LIFE news.</p>
       <a className="more inline" href="https://taclaco.com" target="_blank" rel="noopener noreferrer">Visit Taclaco.com</a>
     </section>
-  )
-}
-
-// ---------- what changed ----------
-const signed = n => (n >= 0 ? '+' : '') + n0(n)
-
-function ChangeList({ title, hint, rows, right, onOpen }) {
-  return (
-    <div>
-      <h3>{title}<span> {hint}</span></h3>
-      <ul className="rare-list">
-        {rows.length ? rows.map(c => (
-          <li key={c.card_id}>
-            <button className="linkish" onClick={() => onOpen(c.card_id)}>
-              <span className="strong">{c.name}</span>
-              <span className="muted"> #{c.number} {c.variant} · {c.set}</span>
-            </button>
-            <span className="rare-right tabnum">{right(c)}</span>
-          </li>
-        )) : <li className="muted">None this month.</li>}
-      </ul>
-    </div>
-  )
-}
-
-function ChangesBody({ data, onOpen }) {
-  if (!data.previous) return <p className="note">The first month over month comparison arrives with the next monthly refresh.</p>
-  return (
-    <>
-      <p className="hint">Change from {dateLabel(data.previous)} to {dateLabel(data.latest)}.</p>
-      <div className="table-wrap">
-        <table className="data">
-          <thead><tr><th>Grader</th><th className="num">Graded</th><th className="num">Change</th><th className="num">Gems</th><th className="num">Gem change</th></tr></thead>
-          <tbody>
-            {data.graders.map(g => (
-              <tr key={g.grader}>
-                <td><i className="dot-i" style={{ background: graderColor(g.grader) }} />{g.grader}</td>
-                <td className="num">{n0(g.total)}</td>
-                <td className="num">{signed(g.delta)}</td>
-                <td className="num">{n0(g.gems)}</td>
-                <td className="num">{signed(g.gem_delta)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <div className="rare-grid changes-grid">
-        <ChangeList title="Biggest movers" hint="most new graded copies" rows={data.movers} onOpen={onOpen} right={c => `${signed(c.delta)} (${n0(c.prev)} to ${n0(c.now)})`} />
-        <ChangeList title="New gems" hint="most new gem copies" rows={data.new_gems} onOpen={onOpen} right={c => `${signed(c.gem_delta)} (${n0(c.prev_gems)} to ${n0(c.gems)})`} />
-      </div>
-      <div className="changes-new">
-        <ChangeList title="Newly graded" hint="no graded copies last month" rows={data.newly_graded} onOpen={onOpen} right={c => `${n0(c.now)} graded`} />
-      </div>
-    </>
-  )
-}
-
-function WhatChanged({ onOpen }) {
-  const [data, setData] = useState(null)
-  const [err, setErr] = useState(null)
-  useEffect(() => { api.changes().then(setData).catch(e => setErr(e.message)) }, [])
-  return (
-    <Section title="What changed" className="changes">
-      {err && <p className="error">Could not load changes: {err}</p>}
-      {!err && !data && <p className="note">Loading...</p>}
-      {data && <ChangesBody data={data} onOpen={onOpen} />}
-    </Section>
   )
 }
 
@@ -657,12 +591,14 @@ export default function App() {
       <nav className="tabs wrap" aria-label="Sections">
         <button className={tab === 'population' ? 'on' : ''} aria-current={tab === 'population' ? 'page' : undefined} onClick={() => setTab('population')}>Population</button>
         <button className={tab === 'sales' ? 'on' : ''} aria-current={tab === 'sales' ? 'page' : undefined} onClick={() => setTab('sales')}>Sales</button>
+        <button className={tab === 'changes' ? 'on' : ''} aria-current={tab === 'changes' ? 'page' : undefined} onClick={() => setTab('changes')}>Changes</button>
       </nav>
 
       <main className="wrap">
         {err && <p className="error">Could not load data: {err}</p>}
         {!ready && !err && <p className="note">Loading...</p>}
         {ready && tab === 'sales' && <SalesPage sets={sets} stream={stream} onOpen={openCard} onSubmit={setSubmitFor} />}
+        {ready && tab === 'changes' && <ChangesPage stream={stream} onOpen={openCard} />}
         {ready && tab === 'population' && (
           <>
             <div className="hero">
@@ -717,7 +653,7 @@ export default function App() {
                 <StoreCta />
                 <CardTable sets={sets} graders={graderCodes} allCards={allCards} asOf={summary.as_of} onOpen={openCard} listings={listings} />
                 <History history={history} graders={graderCodes} />
-                <WhatChanged onOpen={openCard} />
+                <ChangesTeaser onSeeAll={() => { setTab('changes'); window.scrollTo(0, 0) }} />
                 <footer className="foot">
                   <p>
                     Counts come from the public population reports of each grader, refreshed monthly. Gem means a grade of 10 or above on that grader's scale
