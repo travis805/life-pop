@@ -293,7 +293,7 @@ def main():
                 total += cnt
                 src_totals[(grader, date, card["set"])] += cnt
                 raw_totals[(grader, date, r["set"])] += cnt
-        snapshot_rows[(date, grader)] = total
+        snapshot_rows[(date, grader)] = snapshot_rows.get((date, grader), 0) + total  # a manual CSV for the same date adds to the scrape
 
     # TAG files Kickstarter copies under Mammals 1st Edition; slabs found by cert-level review (data/tag_mammals_review.csv,
     # edition KS) move to the Kickstarter set. Latest TAG snapshot only; the source cell must hold a count. Totals unchanged.
